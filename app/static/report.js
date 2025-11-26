@@ -28,13 +28,34 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch('/report/schema', { headers: apiHeaders() });
             if (!res.ok) throw new Error('Falha ao carregar schema: ' + res.status);
             const schema = await res.json();
-            const names = Object.keys(schema).sort();
-            names.forEach(n => {
-                const opt = document.createElement('option'); opt.value = n; opt.textContent = n;
-                tablesEl.appendChild(opt);
+
+            // aliases: nomes "amigáveis" mostrados na UI -> nome real da tabela no DB
+            const aliases = {
+                'zonas': 'zonas_tarifarias',
+                'precos': 'precos_por_peso',
+                'cidades': 'cidades'
+            };
+
+            // preferir mostrar nomes amigáveis quando possível
+            const added = new Set();
+            Object.entries(aliases).forEach(([friendly, real]) => {
+                if (schema[real]) {
+                    const opt = document.createElement('option'); opt.value = real; opt.textContent = friendly;
+                    tablesEl.appendChild(opt); added.add(real);
+                }
             });
-            colsEl.innerHTML = names.length ? 'Selecione a tabela...' : 'Nenhuma tabela encontrada.';
-            if (names.length) onTableChange();
+
+            // adicionar demais tabelas não mapeadas
+            Object.keys(schema).sort().forEach(t => {
+                if (!added.has(t)) {
+                    const opt = document.createElement('option'); opt.value = t; opt.textContent = t;
+                    tablesEl.appendChild(opt);
+                }
+            });
+
+            const count = tablesEl.options.length;
+            colsEl.innerHTML = count ? 'Selecione a tabela...' : 'Nenhuma tabela encontrada.';
+            if (count) onTableChange();
         } catch (err) {
             colsEl.innerText = '' + err;
         }

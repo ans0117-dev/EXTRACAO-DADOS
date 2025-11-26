@@ -11,6 +11,13 @@ __pycache__/
 # Data outputs and DB
 data/
 
+# Logs and server output
+logs/
+*.log
+
+# Test artifacts
+*.csv
+
 # Editor
 .vscode/
 

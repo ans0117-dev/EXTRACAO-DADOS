@@ -11,7 +11,7 @@
         },
         {
             "key": "API_KEY",
-            "value": "{{API_KEY}}"
+            "value": "TEST_API_KEY_123"
         }
     ],
     "item": [
