@@ -1,0 +1,42 @@
+{
+  "info": {
+    "name": "Frete API - Full",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "frete-api-full"
+  },
+  "variable": [
+    { "key": "base", "value": "http://127.0.0.1:8001" },
+    { "key": "API_KEY", "value": "{{API_KEY}}" }
+  ],
+  "item": [
+    {
+      "name": "GET /zonas",
+      "request": { "method": "GET", "header": [ { "key": "X-API-Key", "value": "{{API_KEY}}" } ], "url": "{{base}}/zonas?limit=10" }
+    },
+    {
+      "name": "GET /zonas/{codigo}",
+      "request": { "method": "GET", "header": [ { "key": "X-API-Key", "value": "{{API_KEY}}" } ], "url": "{{base}}/zonas/TEST_API_ZONE_1" }
+    },
+    {
+      "name": "POST /zonas",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "X-API-Key", "value": "{{API_KEY}}" } ],
+        "body": { "mode": "raw", "raw": "{\"codigo\":\"TEST_API_ZONE_1\",\"regiao\":\"TEST\",\"descricao\":\"Zona Teste\",\"uf\":\"XX\",\"excedente_kg\":1.0,\"gris\":0.1,\"advalorem\":0.2}" },
+        "url": "{{base}}/zonas"
+      }
+    },
+    {
+      "name": "DELETE /zonas/{codigo}",
+      "request": { "method": "DELETE", "header": [ { "key": "X-API-Key", "value": "{{API_KEY}}" } ], "url": "{{base}}/zonas/TEST_API_ZONE_1" }
+    },
+    {
+      "name": "GET /cidades",
+      "request": { "method": "GET", "header": [ { "key": "X-API-Key", "value": "{{API_KEY}}" } ], "url": "{{base}}/cidades?limit=10" }
+    },
+    {
+      "name": "GET /precos",
+      "request": { "method": "GET", "header": [ { "key": "X-API-Key", "value": "{{API_KEY}}" } ], "url": "{{base}}/precos?limit=20" }
+    }
+  ]
+}
