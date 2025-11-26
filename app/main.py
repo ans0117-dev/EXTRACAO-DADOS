@@ -5,7 +5,25 @@ from fastapi.responses import JSONResponse
 from sqlmodel import Session, select, create_engine
 
 from app.models import Zona, Preco, Cidade
+from sqlalchemy import inspect, text
+import pandas as pd
+import io
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import StreamingResponse
 
+import logging
+import os
+
+os.makedirs('logs', exist_ok=True)
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s %(levelname)s %(name)s %(message)s',
+    handlers=[
+        logging.FileHandler('logs/app.log', encoding='utf-8'),
+        logging.StreamHandler()
+    ]
+)
+logger = logging.getLogger(__name__)
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./data/frete.db")
 engine = create_engine(DATABASE_URL, echo=False)
@@ -35,11 +53,103 @@ def _create_app():
 
 app = _create_app()
 
+# Serve static UI for report builder
+static_dir = os.path.join(os.path.dirname(__file__), 'static')
+if os.path.isdir(static_dir):
+    app.mount("/report-ui", StaticFiles(directory=static_dir), name="report-ui")
+    # também expõe a UI do dashboard em /dashboard
+    app.mount("/dashboard", StaticFiles(directory=static_dir), name="dashboard")
+
 
 
 def get_session():
     with Session(engine) as session:
         yield session
+
+
+# ---- Report / Explorer endpoints ----
+@app.get('/report/schema')
+def report_schema():
+    """Return list of tables and their columns."""
+    insp = inspect(engine)
+    tables = {}
+    for t in insp.get_table_names():
+        cols = [c['name'] for c in insp.get_columns(t)]
+        tables[t] = cols
+    return tables
+
+
+@app.get('/report/preview')
+def report_preview(table: str, cols: str = None, limit: int = 50):
+    """Preview rows from a table. `cols` is comma-separated list or omitted for all."""
+    cols_list = None
+    if cols:
+        cols_list = [c.strip() for c in cols.split(',') if c.strip()]
+    # Whitelist validation: tabela e colunas devem existir
+    insp = inspect(engine)
+    valid_tables = insp.get_table_names()
+    if table not in valid_tables:
+        raise HTTPException(status_code=400, detail='Tabela inválida')
+    valid_cols = [c['name'] for c in insp.get_columns(table)]
+    if cols_list:
+        for c in cols_list:
+            if c not in valid_cols:
+                raise HTTPException(status_code=400, detail=f'Coluna inválida: {c}')
+
+    # Use pandas to read SQL
+    with engine.connect() as conn:
+        if cols_list:
+            sel = ','.join([f'"{c}"' for c in cols_list])
+        else:
+            sel = '*'
+        q = f"SELECT {sel} FROM {table} LIMIT {int(limit)}"
+        df = pd.read_sql_query(text(q), con=conn)
+        return df.to_dict(orient='records')
+
+
+from pydantic import BaseModel
+
+
+class ReportRequest(BaseModel):
+    table: str
+    columns: list[str] | None = None
+    format: str = 'csv'  # or 'excel'
+
+
+@app.post('/report/generate')
+def report_generate(req: ReportRequest):
+    """Generate report from table and selected columns. Returns CSV or XLSX stream."""
+    table = req.table
+    cols = req.columns
+    fmt = req.format.lower()
+    # Validate table/columns against DB schema
+    insp = inspect(engine)
+    if table not in insp.get_table_names():
+        raise HTTPException(status_code=400, detail='Tabela inválida')
+    valid_cols = [c['name'] for c in insp.get_columns(table)]
+    if cols:
+        for c in cols:
+            if c not in valid_cols:
+                raise HTTPException(status_code=400, detail=f'Coluna inválida: {c}')
+
+    with engine.connect() as conn:
+        if cols:
+            cols_sql = ','.join([f'"{c}"' for c in cols])
+        else:
+            cols_sql = '*'
+        q = f"SELECT {cols_sql} FROM {table}"
+        df = pd.read_sql_query(text(q), con=conn)
+
+    if fmt == 'excel' or fmt == 'xlsx':
+        bio = io.BytesIO()
+        df.to_excel(bio, index=False)
+        bio.seek(0)
+        return StreamingResponse(bio, media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', headers={"Content-Disposition": f"attachment; filename=report_{table}.xlsx"})
+    else:
+        bio = io.StringIO()
+        df.to_csv(bio, index=False)
+        bio.seek(0)
+        return StreamingResponse(io.BytesIO(bio.getvalue().encode('utf-8')), media_type='text/csv', headers={"Content-Disposition": f"attachment; filename=report_{table}.csv"})
 
 
 @app.on_event("startup")

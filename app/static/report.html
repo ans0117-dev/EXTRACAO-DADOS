@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Report Builder</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            padding: 16px
+        }
+
+        label {
+            display: block;
+            margin-top: 8px
+        }
+
+        .cols {
+            max-height: 200px;
+            overflow: auto;
+            border: 1px solid #ddd;
+            padding: 8px
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 12px
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: left
+        }
+
+        .controls {
+            margin-top: 12px
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Report Builder</h2>
+
+    <label>API Key (se necessário): <input id="api-key" placeholder="X-API-Key" style="width:300px" /></label>
+
+    <label>Tabelas: <select id="tables" style="width:320px"></select> <button
+            id="reload-schema">Recarregar</button></label>
+
+    <label>Colunas disponíveis:</label>
+    <div id="columns" class="cols">Nenhuma tabela selecionada.</div>
+
+    <div class="controls">
+        <label>Formato: <select id="format">
+                <option value="csv">CSV</option>
+                <option value="excel">Excel (XLSX)</option>
+            </select></label>
+        <button id="preview">Preview</button>
+        <button id="generate">Gerar relatório</button>
+    </div>
+
+    <h3>Preview (primeiras linhas)</h3>
+    <div id="preview-area">Use Preview para ver amostra.</div>
+
+    <script src="./report.js"></script>
+</body>
+
+</html>
