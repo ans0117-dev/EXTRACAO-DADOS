@@ -1,0 +1,18 @@
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
+
+# Data outputs and DB
+data/
+
+# Editor
+.vscode/
+
+# Local environment
+.env

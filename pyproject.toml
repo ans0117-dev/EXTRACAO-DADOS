@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "extracao-dados"
+version = "0.1.0"
+description = "Extrator e API para tabela de frete - projeto reorganizado"
+authors = [ { name = "anderson-0117", email = "anderson.nscsousa@gmail.com" } ]
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.poetry]
+deprecated = true

@@ -1,0 +1,41 @@
+{
+    "info": {
+        "name": "Frete API (min)",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "List zonas",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base}}/zonas?limit=5"
+            }
+        },
+        {
+            "name": "List cidades",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{base}}/cidades?limit=5"
+            }
+        },
+        {
+            "name": "Create zona",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"codigo\":\"EX_EMP\",\"regiao\":\"EX\",\"descricao\":\"EXEMPLO\",\"uf\":\"XX\",\"excedente_kg\":1.0,\"gris\":0.1,\"advalorem\":0.5}"
+                },
+                "url": "{{base}}/zonas"
+            }
+        }
+    ]
+}
